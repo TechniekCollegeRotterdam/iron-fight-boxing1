@@ -7,14 +7,12 @@
 // Deze array bevat alle toegestane boksstijlen van de website.
 const TRAINING_STYLES = ["Boksen", "Kickboksen", "Thaiboksen"];
 
-// Haalt de Supabase-instellingen op uit het bestand config.js.
 const config = window.IRON_FIGHT_CONFIG;
 
 // db bevat straks de verbinding met Supabase.
 let db = null;
 
 try {
-  // Controleert of alle benodigde Supabase-instellingen aanwezig zijn.
   if (
     config?.supabaseUrl.startsWith("https://") &&
     config.supabaseKey &&
@@ -22,18 +20,14 @@ try {
     config.supabaseKey.startsWith("sb_publishable_") &&
     window.supabase
   ) {
-    // Maakt een Supabase-client aan met de URL en API-sleutel.
     db = window.supabase.createClient(config.supabaseUrl, config.supabaseKey);
   }
 } catch (error) {
-  // Toont de technische foutmelding in de browserconsole.
   console.error("Supabase kon niet worden ingesteld:", error.message);
 }
 
-// Maakt een verkorte functie om HTML-elementen op te halen.
 const $ = (id) => document.getElementById(id);
 
-// Vaste foutmelding voor wanneer Supabase niet is ingesteld.
 const CONFIG_MESSAGE =
   "Supabase is nog niet verbonden. Controleer js/config.js en je internetverbinding.";
 
@@ -50,7 +44,6 @@ function showStatus(element, message, type = "") {
   element.className = `status${type ? ` ${type}` : ""}`;
 }
 
-// Controleert of de Supabase-client beschikbaar is.
 function requireDatabase(status) {
   if (db) return true;
 
@@ -67,7 +60,6 @@ const menuToggle = document.querySelector(".menu-toggle");
 
 const mainNav = $("main-nav");
 
-// Deze functie wordt uitgevoerd wanneer iemand op de menuknop klikt.
 menuToggle.addEventListener("click", () => {
   const open = mainNav.classList.toggle("is-open");
 
@@ -86,7 +78,6 @@ mainNav.addEventListener("click", (event) => {
 // 3. LESROOSTER EN FILTERFUNCTIES
 // ============================================================
 
-// Maakt een lege array waarin straks de trainingen worden opgeslagen.
 let trainingSessions = [];
 
 // Deze functie filtert trainingen op dag en boksstijl.
@@ -101,13 +92,11 @@ function filterTrainingSessions() {
   );
 }
 
-// Deze functie bouwt de tabel met gefilterde trainingen op.
 function renderTrainingSessions() {
   const results = filterTrainingSessions();
 
   const tbody = $("schedule-body");
 
-  // Verwijdert de oude tabelrijen.
   tbody.replaceChildren();
 
   for (const session of results) {
@@ -133,7 +122,6 @@ function renderTrainingSessions() {
     tbody.append(row);
   }
 
-  // Toont hoeveel trainingen er zijn gevonden.
   showStatus(
     $("schedule-status"),
     results.length === 0
@@ -143,24 +131,19 @@ function renderTrainingSessions() {
   );
 }
 
-// Deze functie wordt gebruikt om het lesrooster te initialiseren.
 async function initializeSchedule() {
-  // Controleert of de lesroostertabel op de huidige pagina bestaat.
   if (!$("schedule-body")) return;
 
   const status = $("schedule-status");
 
-  // Maakt een array met de twee filters en de resetknop.
   const controls = [$("day-filter"), $("style-filter"), $("reset-filters")];
 
   controls.forEach((control) => {
-    // Schakelt de bediening tijdelijk uit tijdens het laden.
     control.disabled = true;
   });
 
   if (!requireDatabase(status)) return;
 
-  // Probeert de trainingen op te halen uit Supabase.
   try {
     const { data, error } = await db
       .from("training_sessions")
@@ -173,17 +156,14 @@ async function initializeSchedule() {
 
     trainingSessions = data ?? [];
 
-    // URLSearchParams leest parameters uit de website-URL.
     const style = new URLSearchParams(location.search).get("style");
 
-    // includes controleert of de stijl in onze toegestane lijst staat.
     if (TRAINING_STYLES.includes(style)) $("style-filter").value = style;
 
     $("day-filter").addEventListener("change", renderTrainingSessions);
 
     $("style-filter").addEventListener("change", renderTrainingSessions);
 
-    // Luistert naar een klik op de knop Filters wissen.
     $("reset-filters").addEventListener("click", () => {
       $("day-filter").value = "";
 
@@ -197,12 +177,9 @@ async function initializeSchedule() {
     });
 
     renderTrainingSessions();
-
-    // Wordt uitgevoerd als het ophalen of verwerken mislukt.
   } catch (error) {
     console.error("Lesrooster laden mislukt:", error.message);
 
-    // Geeft de bezoeker een begrijpelijke foutmelding (front-end).
     showStatus(
       status,
       "Het lesrooster kon niet worden geladen. Vernieuw de pagina of controleer de verbinding.",
@@ -221,19 +198,15 @@ function validateForm(form, status) {
     field.removeAttribute("aria-invalid");
 
     if (field.type !== "password" && field.tagName === "INPUT")
-      // trim() verwijdert overbodige spaties aan het begin en einde.
-      // Wachtwoorden worden bewust niet aangepast.
       field.value = field.value.trim();
   }
 
-  // Zoekt het eerste veld dat niet voldoet aan de HTML-validatieregels.
   const invalid = form.querySelector(":invalid");
 
   if (invalid) {
     const label =
       invalid.labels?.[0]?.textContent.replace("*", "").trim() || "dit veld";
 
-    // Geeft voor hulpmiddelen zoals screenreaders aan dat het veld ongeldig is.
     invalid.setAttribute("aria-invalid", "true");
 
     showStatus(
@@ -242,7 +215,6 @@ function validateForm(form, status) {
       "error",
     );
 
-    // Verplaatst de focus naar het ongeldige invoerveld.
     invalid.focus();
 
     return false;
@@ -266,8 +238,6 @@ function bindForm(formId, statusId, handler) {
     // en de pagina daarbij opnieuw laadt.
     event.preventDefault();
 
-    // Stopt als de verzendknop al uitgeschakeld is.
-    // Hiermee voorkomen we dubbel verzenden.
     if (button.disabled) return;
 
     showStatus(status, "");
@@ -279,12 +249,9 @@ function bindForm(formId, statusId, handler) {
 
     form.setAttribute("aria-busy", "true");
 
-    // Probeert het formulier te verwerken.
     try {
       await handler(new FormData(form), status, form);
     } catch (error) {
-      // Logt alleen beperkte technische foutinformatie.
-      // Wachtwoorden en persoonsgegevens worden niet gelogd.
       console.error("Verzoek mislukt:", error.code || error.name || "onbekend");
 
       showStatus(
@@ -304,7 +271,6 @@ function bindForm(formId, statusId, handler) {
 // 5. PROEFLESAANVRAAG VERWERKEN
 // ============================================================
 
-// Verbindt het proeflesformulier met de formulierfunctie.
 bindForm("trial-form", "trial-status", async (data, status, form) => {
   const name = String(data.get("name")).trim();
 
@@ -312,8 +278,6 @@ bindForm("trial-form", "trial-status", async (data, status, form) => {
 
   const training = String(data.get("training"));
 
-  // Controleert of de naam minimaal twee tekens bevat.
-  // Controleert daarnaast of de gekozen training is toegestaan.
   if (name.length < 2 || !TRAINING_STYLES.includes(training)) {
     showStatus(
       status,
@@ -324,7 +288,6 @@ bindForm("trial-form", "trial-status", async (data, status, form) => {
     return;
   }
 
-  // Stuurt de geldige gegevens naar Supabase.
   const { error } = await db.from("trial_requests").insert({
     full_name: name,
     email,
@@ -335,7 +298,6 @@ bindForm("trial-form", "trial-status", async (data, status, form) => {
   // Bezoekers mogen aanvragen toevoegen, maar niet uitlezen.
   // Dit wordt afgedwongen door de ingestelde databasebeveiliging.
 
-  // Geeft een eventuele databasefout door aan catch in bindForm.
   if (error) throw error;
 
   form.reset();
@@ -354,12 +316,9 @@ bindForm("register-form", "register-status", async (data, status, form) => {
 
   const password = String(data.get("password"));
 
-  // Controleert de naam en de lengte van het wachtwoord.
   if (
     name.length < 2 ||
     password.length < 8 ||
-    // TextEncoder zet het wachtwoord om naar UTF-8 bytes.
-    // Het wachtwoord mag maximaal 72 bytes bevatten.
     new TextEncoder().encode(password).length > 72
   ) {
     showStatus(
@@ -371,7 +330,6 @@ bindForm("register-form", "register-status", async (data, status, form) => {
     return;
   }
 
-  // Controleert of het wachtwoord en het herhaalde wachtwoord gelijk zijn.
   if (password !== data.get("confirm")) {
     $("register-confirm").setAttribute("aria-invalid", "true");
 
@@ -394,7 +352,6 @@ bindForm("register-form", "register-status", async (data, status, form) => {
     },
   });
 
-  // Controleert of Supabase een registratiefout heeft teruggegeven.
   if (error) {
     showStatus(
       status,
@@ -411,7 +368,6 @@ bindForm("register-form", "register-status", async (data, status, form) => {
 
   form.reset();
 
-  // Controleert of Supabase direct een inlogsessie heeft aangemaakt.
   if (result.session) {
     location.replace("dashboard.html");
   } else {
@@ -427,15 +383,12 @@ bindForm("register-form", "register-status", async (data, status, form) => {
 // 7. INLOGGEN MET SUPABASE AUTHENTICATION
 // ============================================================
 
-// Verbindt het inlogformulier met de formulierfunctie.
 bindForm("login-form", "login-status", async (data, status) => {
-  // signInWithPassword laat Supabase de inloggegevens controleren.
   const { error } = await db.auth.signInWithPassword({
     email: String(data.get("email")).trim(),
     password: String(data.get("password")),
   });
 
-  // Controleert of het inloggen is mislukt.
   if (error) {
     showStatus(
       status,
@@ -457,7 +410,6 @@ bindForm("login-form", "login-status", async (data, status) => {
 // 8. PERSOONLIJKE LEDENOMGEVING
 // ============================================================
 
-// Deze functie controleert de gebruiker en toont zijn gegevens.
 async function initializeDashboard() {
   if (!$("dashboard-content")) return;
 
@@ -474,7 +426,6 @@ async function initializeDashboard() {
       if (
         !error ||
         error.name === "AuthSessionMissingError" ||
-        // Controleert of de server een autorisatiefout teruggeeft.
         [401, 403].includes(error.status)
       ) {
         location.replace("login.html");
@@ -482,14 +433,11 @@ async function initializeDashboard() {
         return;
       }
 
-      // Geeft overige fouten door aan catch.
-      // Bijvoorbeeld wanneer de internetverbinding wegvalt.
       throw error;
     }
 
     const user = data.user;
 
-    // Haalt de naam uit de gebruikersmetadata.
     const rawName = user.user_metadata?.full_name;
 
     const name =
@@ -505,7 +453,6 @@ async function initializeDashboard() {
 
     $("profile-email").textContent = user.email || "Niet beschikbaar";
 
-    // Maakt het dashboard zichtbaar na de gebruikerscontrole.
     $("dashboard-content").hidden = false;
 
     showStatus(status, "");
@@ -531,8 +478,6 @@ $("logout-button")?.addEventListener("click", async () => {
   button.disabled = true;
 
   try {
-    // signOut beëindigt de inlogsessie via Supabase Authentication.
-    // scope: "local" logt deze sessie uit, niet alle andere apparaten.
     const { error } = await db.auth.signOut({ scope: "local" });
 
     if (error) throw error;
@@ -549,7 +494,6 @@ $("logout-button")?.addEventListener("click", async () => {
   }
 });
 
-// Deze functie past de navigatie aan op basis van de huidige sessie.
 function updateNavigation(session) {
   $("login-link").textContent = session ? "Mijn account" : "Inloggen";
 
@@ -558,14 +502,10 @@ function updateNavigation(session) {
   $("register-link").hidden = Boolean(session);
 }
 
-// Controleert eerst of de Supabase-client beschikbaar is.
 if (db) {
-  // onAuthStateChange luistert naar veranderingen in de authenticatie.
   db.auth.onAuthStateChange((event, session) => {
     updateNavigation(session);
 
-    // Controleert of de gebruiker is uitgelogd
-    // en zich op de dashboardpagina bevindt.
     if (event === "SIGNED_OUT" && $("dashboard-content")) {
       $("dashboard-content").hidden = true;
 
@@ -578,8 +518,6 @@ if (db) {
 // 10. WEBSITEFUNCTIES INITIALISEREN
 // ============================================================
 
-// Start de lesroosterfunctie.
 initializeSchedule();
 
-// Start de dashboardfunctie.
 initializeDashboard();
