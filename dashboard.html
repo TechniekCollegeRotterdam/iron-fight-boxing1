@@ -1,45 +1,117 @@
 <!doctype html>
 <html lang="nl">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Iron Fight Boxing Club – boksen, kickboksen en thaiboksen.">
-  <title>Mijn account | Iron Fight Boxing Club</title>
-  <link rel="stylesheet" href="css/style.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script defer src="js/config.js"></script>
-  <script defer src="js/script.js"></script>
-</head>
-<body>
-  <a class="skip-link" href="#main">Direct naar inhoud</a>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="logo" href="index.html" aria-label="Iron Fight Boxing Club, home">IRON <span>FIGHT</span><small>BOXING CLUB</small></a>
-      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menu <span aria-hidden="true">☰</span></button>
-      <nav class="main-nav" id="main-nav" aria-label="Hoofdnavigatie">
-        <a href="index.html">Home</a><a href="schedule.html">Lesrooster</a><a href="trial.html">Proefles</a>
-        <a class="button button-outline" id="login-link" href="login.html">Inloggen</a>
-        <a class="button" id="register-link" href="register.html">Registreren</a>
-      </nav>
-    </div>
-  </header>
-  <main id="main">
-    <section class="page-hero"><div class="container"><p class="eyebrow">IRON FIGHT / LEDEN</p><h1>Persoonlijke omgeving</h1><p>Beheer je eigen account en bekijk trainingen.</p></div></section>
-    <section class="section container">
-      <p class="status" id="dashboard-status" role="status">Je account wordt gecontroleerd…</p>
-      <div id="dashboard-content" class="dashboard-grid" hidden>
-        <aside class="panel"><h2>Mijn account</h2><a href="dashboard.html" aria-current="page">Dashboard</a><a href="schedule.html">Lesrooster</a><button type="button" class="button button-outline" id="logout-button">Uitloggen</button></aside>
-        <div class="dashboard-main"><h2>Welkom, <span id="member-name"></span>!</h2><p>Dit is jouw persoonlijke ledenomgeving.</p><div class="panel"><h3>Mijn gegevens</h3><dl><dt>Naam</dt><dd id="profile-name"></dd><dt>E-mailadres</dt><dd id="profile-email"></dd></dl></div><div class="panel"><h3>Trainingen</h3><p>Bekijk de beschikbare trainingen in het lesrooster.</p><a class="button" href="schedule.html">Bekijk lesrooster</a></div></div>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Iron Fight Boxing Club – boksen, kickboksen en thaiboksen."
+    />
+    <title>Mijn account | Iron Fight Boxing Club</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
+    ></script>
+    <script defer src="js/config.js"></script>
+    <script defer src="js/script.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Direct naar inhoud</a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a
+          class="logo"
+          href="index.html"
+          aria-label="Iron Fight Boxing Club, home"
+          >IRON <span>FIGHT</span><small>BOXING CLUB</small></a
+        >
+        <button
+          class="menu-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="main-nav"
+        >
+          Menu <span aria-hidden="true">☰</span>
+        </button>
+        <nav class="main-nav" id="main-nav" aria-label="Hoofdnavigatie">
+          <a href="index.html">Home</a><a href="schedule.html">Lesrooster</a
+          ><a href="trial.html">Proefles</a>
+          <a class="button button-outline" id="login-link" href="login.html"
+            >Inloggen</a
+          >
+          <a class="button" id="register-link" href="register.html"
+            >Registreren</a
+          >
+        </nav>
       </div>
-    </section>
-  </main>
-  <footer class="site-footer">
-    <div class="container footer-grid">
-      <div><a class="logo" href="index.html">IRON <span>FIGHT</span><small>BOXING CLUB</small></a><p>Discipline. Kracht. Techniek.</p></div>
-      <div><h2>Training</h2><a href="schedule.html">Lesrooster</a><a href="trial.html">Gratis proefles</a></div>
-      <div><h2>Informatie</h2><a href="privacy.html">Privacyverklaring</a><p>Fictief schoolproject</p></div>
-    </div>
-    <div class="container footer-bottom">© 2026 Iron Fight Boxing Club</div>
-  </footer>
-</body>
+    </header>
+    <main id="main">
+      <section class="page-hero">
+        <div class="container">
+          <p class="eyebrow">IRON FIGHT / LEDEN</p>
+          <h1>Persoonlijke omgeving</h1>
+          <p>Beheer je eigen account en bekijk trainingen.</p>
+        </div>
+      </section>
+      <section class="section container">
+        <p class="status" id="dashboard-status" role="status">
+          Je account wordt gecontroleerd…
+        </p>
+        <div id="dashboard-content" class="dashboard-grid" hidden>
+          <aside class="panel">
+            <h2>Mijn account</h2>
+            <a href="dashboard.html" aria-current="page">Dashboard</a
+            ><a href="schedule.html">Lesrooster</a
+            ><button
+              type="button"
+              class="button button-outline"
+              id="logout-button"
+            >
+              Uitloggen
+            </button>
+          </aside>
+          <div class="dashboard-main">
+            <h2>Welkom, <span id="member-name"></span>!</h2>
+            <p>Dit is jouw persoonlijke ledenomgeving.</p>
+            <div class="panel">
+              <h3>Mijn gegevens</h3>
+              <dl>
+                <dt>Naam</dt>
+                <dd id="profile-name"></dd>
+                <dt>E-mailadres</dt>
+                <dd id="profile-email"></dd>
+              </dl>
+            </div>
+            <div class="panel">
+              <h3>Trainingen</h3>
+              <p>Bekijk de beschikbare trainingen in het lesrooster.</p>
+              <a class="button" href="schedule.html">Bekijk lesrooster</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div>
+          <a class="logo" href="index.html"
+            >IRON <span>FIGHT</span><small>BOXING CLUB</small></a
+          >
+          <p>Discipline. Kracht. Techniek.</p>
+        </div>
+        <div>
+          <h2>Training</h2>
+          <a href="schedule.html">Lesrooster</a
+          ><a href="trial.html">Gratis proefles</a>
+        </div>
+        <div>
+          <h2>Informatie</h2>
+          <a href="privacy.html">Privacyverklaring</a>
+          <p>Fictief schoolproject</p>
+        </div>
+      </div>
+      <div class="container footer-bottom">© 2026 Iron Fight Boxing Club</div>
+    </footer>
+  </body>
 </html>
