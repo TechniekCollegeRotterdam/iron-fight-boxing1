@@ -4,16 +4,15 @@
 // 1. SUPABASE-CLIENT EN ALGEMENE INSTELLINGEN
 // ============================================================
 
-// Deze array bevat alle toegestane boksstijlen van de website.
 const TRAINING_STYLES = ["Boksen", "Kickboksen", "Thaiboksen"];
 
 const config = window.IRON_FIGHT_CONFIG;
 
-// db bevat straks de verbinding met Supabase.
 let db = null;
 
 try {
   if (
+    // ?. voorkomt een fout wanneer config niet bestaat.
     config?.supabaseUrl.startsWith("https://") &&
     config.supabaseKey &&
     !config.supabaseKey.startsWith("VUL_") &&
@@ -26,6 +25,7 @@ try {
   console.error("Supabase kon niet worden ingesteld:", error.message);
 }
 
+// => wordt gebruikt om een arrow function te maken.
 const $ = (id) => document.getElementById(id);
 
 const CONFIG_MESSAGE =
@@ -35,7 +35,6 @@ const CONFIG_MESSAGE =
 // ALGEMENE HULPFUNCTIES
 // ============================================================
 
-// Deze functie toont berichten aan de gebruiker.
 function showStatus(element, message, type = "") {
   if (!element) return;
 
@@ -80,7 +79,10 @@ mainNav.addEventListener("click", (event) => {
 
 let trainingSessions = [];
 
-// Deze functie filtert trainingen op dag en boksstijl.
+// ============================================================
+// 3.1 TRAININGEN FILTEREN
+// ============================================================
+
 function filterTrainingSessions() {
   const day = $("day-filter").value;
 
@@ -91,6 +93,10 @@ function filterTrainingSessions() {
       (!day || session.day === day) && (!style || session.style === style),
   );
 }
+
+// ============================================================
+// 3.2 TRAININGEN WEERGEVEN IN DE HTML-TABEL
+// ============================================================
 
 function renderTrainingSessions() {
   const results = filterTrainingSessions();
@@ -104,8 +110,11 @@ function renderTrainingSessions() {
 
     const values = [
       session.day,
+
       `${session.start_time.slice(0, 5)} – ${session.end_time.slice(0, 5)}`,
+
       session.style,
+
       session.trainer,
     ];
 
@@ -124,13 +133,18 @@ function renderTrainingSessions() {
 
   showStatus(
     $("schedule-status"),
+
     results.length === 0
       ? "Geen trainingen gevonden. Probeer een andere dag of boksstijl."
-      : // Gebruikt enkelvoud bij één training en meervoud bij meerdere.
-        `${results.length} ${results.length === 1 ? "training gevonden" : "trainingen gevonden"}.`,
+      : `${results.length} ${results.length === 1 ? "training gevonden" : "trainingen gevonden"}.`,
   );
 }
 
+// ============================================================
+// 3.3 LESROOSTER OPHALEN UIT SUPABASE
+// ============================================================
+
+// async maakt het mogelijk om await binnen de functie te gebruiken.
 async function initializeSchedule() {
   if (!$("schedule-body")) return;
 
@@ -145,17 +159,24 @@ async function initializeSchedule() {
   if (!requireDatabase(status)) return;
 
   try {
+    // await wacht totdat Supabase antwoord geeft.
+    // Destructuring haalt data en error uit het antwoord.
     const { data, error } = await db
+
       .from("training_sessions")
+
       .select("day, start_time, end_time, style, trainer")
+
       .order("day_order", { ascending: true })
+
       .order("start_time", { ascending: true });
 
-    // Als Supabase een fout teruggeeft, wordt deze doorgegeven aan catch.
     throwIfPlaceholder: if (error) throw error;
 
+    // ?? gebruikt een lege array als data null of undefined is.
     trainingSessions = data ?? [];
 
+    // URLSearchParams leest parameters uit de website-URL.
     const style = new URLSearchParams(location.search).get("style");
 
     if (TRAINING_STYLES.includes(style)) $("style-filter").value = style;
@@ -192,7 +213,10 @@ async function initializeSchedule() {
 // 4. FORMULIERVALIDATIE EN FOUTAFHANDELING
 // ============================================================
 
-// Deze functie controleert of een formulier geldig is.
+// ============================================================
+// 4.1 FORMULIER CONTROLEREN
+// ============================================================
+
 function validateForm(form, status) {
   for (const field of form.querySelectorAll("input, select")) {
     field.removeAttribute("aria-invalid");
@@ -223,7 +247,10 @@ function validateForm(form, status) {
   return true;
 }
 
-// Deze functie kan voor meerdere formulieren worden gebruikt.
+// ============================================================
+// 4.2 HERBRUIKBARE FORMULIERVERWERKING
+// ============================================================
+
 function bindForm(formId, statusId, handler) {
   const form = $(formId);
 
@@ -244,7 +271,6 @@ function bindForm(formId, statusId, handler) {
 
     if (!validateForm(form, status) || !requireDatabase(status)) return;
 
-    // Schakelt de verzendknop tijdelijk uit.
     button.disabled = true;
 
     form.setAttribute("aria-busy", "true");
@@ -259,6 +285,9 @@ function bindForm(formId, statusId, handler) {
         "De actie is niet gelukt. Controleer je verbinding en probeer opnieuw.",
         "error",
       );
+
+      // finally wordt uitgevoerd na try of catch.
+      // Hierdoor wordt de knop ook na een fout weer beschikbaar.
     } finally {
       button.disabled = false;
 
@@ -288,11 +317,17 @@ bindForm("trial-form", "trial-status", async (data, status, form) => {
     return;
   }
 
-  const { error } = await db.from("trial_requests").insert({
-    full_name: name,
-    email,
-    training,
-  });
+  const { error } = await db
+
+    .from("trial_requests")
+
+    .insert({
+      full_name: name,
+
+      email,
+
+      training,
+    });
 
   // We gebruiken geen select() na insert().
   // Bezoekers mogen aanvragen toevoegen, maar niet uitlezen.
@@ -319,6 +354,8 @@ bindForm("register-form", "register-status", async (data, status, form) => {
   if (
     name.length < 2 ||
     password.length < 8 ||
+    // TextEncoder zet het wachtwoord om naar UTF-8 bytes.
+    // Het wachtwoord mag maximaal 72 bytes bevatten.
     new TextEncoder().encode(password).length > 72
   ) {
     showStatus(
@@ -340,14 +377,16 @@ bindForm("register-form", "register-status", async (data, status, form) => {
     return;
   }
 
-  // signUp maakt een nieuw account aan via Supabase Authentication.
   const { data: result, error } = await db.auth.signUp({
     email,
+
     // Geeft het wachtwoord door aan Supabase Authentication.
     // Supabase verwerkt en hasht het wachtwoord aan de serverkant.
     password,
+
     options: {
       data: { full_name: name },
+
       emailRedirectTo: new URL("dashboard.html", location.href).href,
     },
   });
@@ -355,11 +394,11 @@ bindForm("register-form", "register-status", async (data, status, form) => {
   if (error) {
     showStatus(
       status,
+
       error.code === "over_email_send_rate_limit"
-        ? // Melding als er te veel bevestigingsmails zijn verstuurd.
-          "Er zijn te veel e-mails verstuurd. Probeer het later opnieuw."
-        : // Algemene melding voor andere registratiefouten.
-          "Registreren is niet gelukt. Controleer je gegevens of probeer het later opnieuw.",
+        ? "Er zijn te veel e-mails verstuurd. Probeer het later opnieuw."
+        : "Registreren is niet gelukt. Controleer je gegevens of probeer het later opnieuw.",
+
       "error",
     );
 
@@ -386,17 +425,18 @@ bindForm("register-form", "register-status", async (data, status, form) => {
 bindForm("login-form", "login-status", async (data, status) => {
   const { error } = await db.auth.signInWithPassword({
     email: String(data.get("email")).trim(),
+
     password: String(data.get("password")),
   });
 
   if (error) {
     showStatus(
       status,
+
       error.code === "email_not_confirmed"
-        ? // Melding wanneer e-mailbevestiging nog nodig is.
-          "Bevestig eerst je e-mailadres via de bevestigingsmail."
-        : // Algemene melding wanneer het inloggen mislukt.
-          "Inloggen is niet gelukt. Controleer je e-mailadres en wachtwoord of probeer later opnieuw.",
+        ? "Bevestig eerst je e-mailadres via de bevestigingsmail."
+        : "Inloggen is niet gelukt. Controleer je e-mailadres en wachtwoord of probeer later opnieuw.",
+
       "error",
     );
 
@@ -418,14 +458,15 @@ async function initializeDashboard() {
   if (!requireDatabase(status)) return;
 
   try {
-    // getUser vraagt de huidige gebruiker op bij Supabase Auth.
-    // Hiermee controleren we de geldigheid van de gebruiker.
     const { data, error } = await db.auth.getUser();
 
     if (error || !data?.user) {
       if (
         !error ||
         error.name === "AuthSessionMissingError" ||
+        // Controleert of de server een autorisatiefout teruggeeft.
+        // 401 betekent niet geauthenticeerd.
+        // 403 betekent dat toegang is geweigerd.
         [401, 403].includes(error.status)
       ) {
         location.replace("login.html");
@@ -442,10 +483,8 @@ async function initializeDashboard() {
 
     const name =
       typeof rawName === "string" && rawName.trim()
-        ? // Gebruikt de opgeslagen naam zonder overbodige spaties.
-          rawName.trim()
-        : // Gebruikt Sporter als er geen geldige naam beschikbaar is.
-          "Sporter";
+        ? rawName.trim()
+        : "Sporter";
 
     $("member-name").textContent = name;
 
@@ -469,9 +508,10 @@ async function initializeDashboard() {
 // 9. UITLOGGEN EN NAVIGATIE AANPASSEN
 // ============================================================
 
-// Luistert naar een klik op de uitlogknop.
-// ?. zorgt ervoor dat deze code geen fout veroorzaakt
-// op pagina's waar geen uitlogknop aanwezig is.
+// ============================================================
+// 9.1 GEBRUIKER UITLOGGEN
+// ============================================================
+
 $("logout-button")?.addEventListener("click", async () => {
   const button = $("logout-button");
 
@@ -494,6 +534,10 @@ $("logout-button")?.addEventListener("click", async () => {
   }
 });
 
+// ============================================================
+// 9.2 NAVIGATIE AANPASSEN AAN DE INLOGSTATUS
+// ============================================================
+
 function updateNavigation(session) {
   $("login-link").textContent = session ? "Mijn account" : "Inloggen";
 
@@ -501,6 +545,10 @@ function updateNavigation(session) {
 
   $("register-link").hidden = Boolean(session);
 }
+
+// ============================================================
+// 9.3 VERANDERINGEN IN DE INLOGSESSIE CONTROLEREN
+// ============================================================
 
 if (db) {
   db.auth.onAuthStateChange((event, session) => {
